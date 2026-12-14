@@ -39,6 +39,9 @@ import java.security.spec.AlgorithmParameterSpec;
  */
 public class KAKeyDerivation implements SSLKeyDerivation {
 
+    // Algorithm used to derive TLS 1.3 shared secrets
+    private static final String t13KeyDerivationAlgorithm =
+            System.getProperty("jdk.tls.t13KeyDerivationAlgorithm", "Generic");
     private final String algorithmName;
     private final HandshakeContext context;
     private final PrivateKey localPrivateKey;
@@ -103,7 +106,7 @@ public class KAKeyDerivation implements SSLKeyDerivation {
             ka.init(localPrivateKey);
             ka.doPhase(peerPublicKey, true);
             SecretKey sharedSecret
-                    = ka.generateSecret("TlsPremasterSecret");
+                    = ka.generateSecret(t13KeyDerivationAlgorithm);
 
             CipherSuite.HashAlg hashAlg = context.negotiatedCipherSuite.hashAlg;
             SSLKeyDerivation kd = context.handshakeKeyDerivation;
